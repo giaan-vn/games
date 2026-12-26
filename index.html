@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Billy 25-in-1 Mini</title>
+</head>
+<body>
+<div class="mini">
+  <div class="top">
+    <span>BILLY 25-IN-1</span>
+    <div class="top-btns">
+      <button id="btnColor" type="button">🎨</button>
+      <button id="btnMute" type="button">🔊</button>
+    </div>
+  </div>
+  <div class="screen">
+    <div class="bar"><span id="tIdx">01/25</span><span id="tName">Blue Switch</span></div>
+    <div class="stage" id="stage"></div>
+    <div class="drawer" id="drawer">
+      <div class="bar"><span>25 MÓN FIDGET</span><button id="closeDrawer" type="button">✕</button></div>
+      <div class="list" id="gridList"></div>
+    </div>
+    <div class="theme" id="theme">
+      <div class="bar"><span>ĐỔI MÀU MÁY</span><button id="closeTheme" type="button">✕</button></div>
+      <label class="row"><span>Màu nền</span><input type="color" id="pickBg" value="#023e8a"></label>
+      <label class="row"><span>Vỏ máy</span><input type="color" id="pickCase" value="#0096c7"></label>
+      <label class="row"><span>Màn hình</span><input type="color" id="pickScr" value="#032b43"></label>
+    </div>
+  </div>
+  <div class="nav">
+    <button id="prev" type="button">◀</button>
+    <button id="menu" type="button">☰</button>
+    <button id="rand" type="button">🎲</button>
+    <button id="next" type="button">▶</button>
+  </div>
+</div>
+<style>
+:root { --bg: #023e8a; --case: #0096c7; --scr: #032b43; }
+* { box-sizing: border-box; user-select: none; -webkit-user-select: none; font-family: system-ui, sans-serif; }
+body { margin: 0; min-height: 100vh; display: flex; justify-content: center; align-items: center; background: var(--bg); }
+.mini { width: 280px; background: linear-gradient(160deg, #48cae4, var(--case) 50%, #005f73); border-radius: 34px; padding: 15px; box-shadow: 0 18px 36px rgba(0,0,0,.45), inset 0 2px 4px rgba(255,255,255,.4); color: #fff; }
+.top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; margin-bottom: 8px; }
+.top-btns button, .bar button { border: 0; background: rgba(0,0,0,.3); color: #fff; border-radius: 99px; padding: 4px 9px; font-size: 11px; cursor: pointer; }
+.screen { height: 225px; background: var(--scr); border-radius: 20px; border: 3px solid rgba(255,255,255,.22); display: flex; flex-direction: column; padding: 10px; position: relative; overflow: hidden; }
+.bar { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; color: #90e0ef; }
+.stage { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; }
+.nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+.nav button { height: 40px; border: 0; border-radius: 14px; background: #032b43; color: #fff; font-weight: 800; font-size: 14px; box-shadow: 0 3px 0 rgba(0,0,0,.4); cursor: pointer; }
+.nav button:active { transform: translateY(2px); box-shadow: none; }
+.drawer, .theme { position: absolute; inset: 0; background: rgba(3,43,67,.97); padding: 10px; display: none; flex-direction: column; z-index: 5; }
+.drawer.open, .theme.open { display: flex; }
+.list { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 8px; }
+.list button { padding: 7px 0; border: 0; border-radius: 8px; background: #0a4d68; color: #fff; font-size: 11px; font-weight: 700; cursor: pointer; }
+.list button.cur { background: #ff9f1c; color: #000; }
+.row { display: flex; justify-content: space-between; align-items: center; margin: 10px 0; font-size: 12px; }
+.btn-big { width: 88px; height: 88px; border-radius: 20px; border: 0; background: #48cae4; color: #03045e; font-weight: 900; box-shadow: 0 7px 0 #005f73; cursor: pointer; }
+.btn-big:active { transform: translateY(5px); box-shadow: 0 2px 0 #005f73; }
+.sw { width: 96px; height: 50px; border-radius: 12px; background: #1b263b; padding: 5px; cursor: pointer; }
+.sw div { height: 100%; border-radius: 8px; background: #ff6b6b; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+.sw.on div { background: #2ec4b6; }
+.pops { display: grid; grid-template-columns: repeat(3, 34px); gap: 8px; }
+.pops i { width: 34px; height: 34px; border-radius: 50%; background: #00b4d8; box-shadow: 0 3px 0 #0077b6; cursor: pointer; display: block; }
+.pops i.p { background: #023e8a; box-shadow: inset 0 3px 5px #000; transform: scale(.9); }
+.spin { width: 96px; height: 96px; position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.spin b { position: absolute; width: 26px; height: 90px; background: #48cae4; border-radius: 13px; }
+.spin b:nth-child(2) { transform: rotate(60deg); }
+.spin b:nth-child(3) { transform: rotate(120deg); }
+.spin span { width: 24px; height: 24px; border-radius: 50%; background: #ff9f1c; z-index: 2; }
+.roller { width: 56px; height: 100px; border-radius: 14px; background: repeating-linear-gradient(0deg, #48cae4 0 7px, #023e8a 7px 14px); border: 2px solid #90e0ef; touch-action: none; }
+.wave { width: 130px; height: 88px; border-radius: 16px; border: 2px solid #48cae4; overflow: hidden; position: relative; background: #012a4a; cursor: pointer; }
+.wave div { position: absolute; left: -20%; bottom: -15%; width: 140%; height: 65%; background: #00b4d8; border-radius: 40% 45% 0 0; transition: .5s; }
+.pond { width: 140px; height: 96px; border-radius: 16px; background: radial-gradient(circle, #0077b6, #023e8a); position: relative; overflow: hidden; touch-action: none; }
+.ring { position: absolute; border: 2px solid #caf0f8; border-radius: 50%; transform: translate(-50%,-50%); animation: rip .8s ease-out forwards; pointer-events: none; }
+@keyframes rip { 0% { width: 6px; height: 6px; opacity: 1; } 100% { width: 84px; height: 84px; opacity: 0; } }
+.bumps { display: grid; grid-template-columns: repeat(6, 18px); gap: 6px; touch-action: none; }
+.bumps i { width: 18px; height: 18px; border-radius: 50%; background: #48cae4; display: block; transition: .1s; }
+.bumps i.hit { transform: scale(.72); background: #ff9f1c; }
+.joy { width: 92px; height: 92px; border-radius: 50%; background: #011627; display: flex; align-items: center; justify-content: center; touch-action: none; }
+.joy div { width: 44px; height: 44px; border-radius: 50%; background: #48cae4; border: 3px solid #fff; }
+.cradle { display: flex; gap: 3px; align-items: flex-end; height: 84px; cursor: pointer; }
+.cradle div { width: 16px; height: 66px; display: flex; flex-direction: column; align-items: center; transform-origin: top; transition: .15s; }
+.cradle div:before { content: ""; width: 2px; height: 46px; background: #90e0ef; }
+.cradle div:after { content: ""; width: 16px; height: 16px; border-radius: 50%; background: #caf0f8; }
+</style>
+<script>
+const NAMES = [
+  "Blue Switch", "Rocker Switch", "Toggle Lever", "Bubble Pop", "Turbo Click",
+  "Fidget Spinner", "Gear Roller", "Safe Dial", "Trackball", "Twin Gears",
+  "Mag Slider", "Spring Bolt", "Zipper", "Track Bead", "Joystick",
+  "Liquid Drops", "Ocean Wave", "Infinity Loop", "Ripple Pond", "Sand Flip",
+  "Tactile Bumps", "Gel Squishy", "Heartbeat", "Newton Balls", "Bubble Wrap"
+];
+
+let idx = 0, mute = false, ac = null, loopTimer = null;
+
+function snd(f = 750, d = 0.04, t = "triangle") {
+  if (navigator.vibrate) navigator.vibrate(12);
+  if (mute) return;
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+  if (ac.state === "suspended") ac.resume();
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = t;
+  o.frequency.setValueAtTime(f, ac.currentTime);
+  o.frequency.exponentialRampToValueAtTime(140, ac.currentTime + d);
+  g.gain.setValueAtTime(0.22, ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + d);
+  o.connect(g); g.connect(ac.destination);
+  o.start(); o.stop(ac.currentTime + d);
+}
+
+const el = id => document.getElementById(id);
+el("btnMute").onclick = e => { mute = !mute; e.target.textContent = mute ? "🔇" : "🔊"; };
+el("btnColor").onclick = () => el("theme").classList.toggle("open");
+el("closeTheme").onclick = () => el("theme").classList.remove("open");
+el("closeDrawer").onclick = () => el("drawer").classList.remove("open");
+
+el("menu").onclick = () => {
+  el("gridList").innerHTML = NAMES.map((_, i) =>
+    `<button type="button" class="${i === idx ? 'cur' : ''}" data-i="${i}">${i + 1}</button>`
+  ).join("");
+  el("gridList").querySelectorAll("button").forEach(b => {
+    b.onclick = () => { idx = +b.dataset.i; el("drawer").classList.remove("open"); render(); };
+  });
+  el("drawer").classList.add("open");
+};
+
+el("prev").onclick = () => { idx = (idx + 24) % 25; snd(600, 0.03); render(); };
+el("next").onclick = () => { idx = (idx + 1) % 25; snd(600, 0.03); render(); };
+el("rand").onclick = () => { idx = Math.floor(Math.random() * 25); snd(520, 0.08, "sine"); render(); };
+el("pickBg").oninput = e => document.documentElement.style.setProperty("--bg", e.target.value);
+el("pickCase").oninput = e => document.documentElement.style.setProperty("--case", e.target.value);
+el("pickScr").oninput = e => document.documentElement.style.setProperty("--scr", e.target.value);
+
+function render() {
+  clearInterval(loopTimer);
+  window.onpointermove = null;
+  window.onpointerup = null;
+  el("tIdx").textContent = String(idx + 1).padStart(2, "0") + "/25";
+  el("tName").textContent = NAMES[idx];
+  const st = el("stage");
+  st.innerHTML = "";
+
+  if (idx === 0) {
+    st.innerHTML = `<button class="btn-big" type="button">CLICK</button>`;
+    st.firstChild.onpointerdown = () => snd(980, 0.035, "triangle");
+  } else if (idx === 1) {
+    st.innerHTML = `<div class="sw"><div>O / I</div></div>`;
+    st.firstChild.onclick = () => { st.firstChild.classList.toggle("on"); snd(280, 0.06, "square"); };
+  } else if (idx === 2) {
+    st.innerHTML = `<div style="width:46px;height:86px;background:#1b263b;border-radius:23px;position:relative;cursor:pointer"><div style="width:28px;height:44px;background:linear-gradient(#fff,#90e0ef);border-radius:14px;position:absolute;left:9px;top:6px;transition:.15s"></div></div>`;
+    let down = false;
+    st.firstChild.onclick = () => { down = !down; st.firstChild.firstElementChild.style.top = down ? "36px" : "6px"; snd(850, 0.04); };
+  } else if (idx === 3) {
+    st.innerHTML = `<div class="pops">${"<i></i>".repeat(6)}</div>`;
+    st.querySelectorAll("i").forEach(d => d.onpointerdown = () => { d.classList.toggle("p"); snd(460, 0.05, "sine"); });
+  } else if (idx === 4) {
+    st.innerHTML = `<button type="button" style="width:76px;height:76px;border-radius:50%;border:4px solid #48cae4;background:#ffbe0b;color:#03045e;font-weight:900;box-shadow:0 6px 0 #fb5607;cursor:pointer">TURBO</button>`;
+    const b = st.firstChild;
+    b.onpointerdown = () => { b.style.transform = "translateY(4px)"; snd(1150, 0.025); loopTimer = setInterval(() => snd(1250, 0.02), 70); };
+    window.onpointerup = () => { b.style.transform = ""; clearInterval(loopTimer); };
+  } else if (idx === 5) {
+    st.innerHTML = `<div class="spin"><b></b><b></b><b></b><span></span></div>`;
+    const sp = st.firstChild; let a = 0, v = 0;
+    sp.onpointerdown = () => { v += 38; snd(1200, 0.02); };
+    loopTimer = setInterval(() => { if (v > 0.1) { a += v; v *= 0.975; sp.style.transform = `rotate(${a}deg)`; } }, 16);
+  } else if (idx === 6) {
+    st.innerHTML = `<div class="roller"></div>`;
+    const r = st.firstChild; let y = 0, ls = 0;
+    r.onpointermove = e => {
+      if (e.buttons !== 1 && e.pointerType === "mouse") return;
+      y += e.movementY || 3; r.style.backgroundPositionY = y + "px";
+      const s = Math.floor(y / 14); if (s !== ls) { ls = s; snd(1300, 0.02); }
+    };
+  } else if (idx === 7) {
+    st.innerHTML = `<div style="width:94px;height:94px;border-radius:50%;border:5px dashed #caf0f8;background:radial-gradient(#0077b6,#011627);display:flex;justify-content:center;touch-action:none;cursor:grab"><div style="width:8px;height:22px;background:#ff6b6b;border-radius:4px;margin-top:4px"></div></div>`;
+    const dial = st.firstChild; let deg = 0, lt = 0;
+    dial.onpointermove = e => {
+      if (e.buttons !== 1 && e.pointerType === "mouse") return;
+      deg += (e.movementX || 4) * 2.5; dial.style.transform = `rotate(${deg}deg)`;
+      const tick = Math.floor(deg / 18); if (tick !== lt) { lt = tick; snd(1450, 0.018); }
+    };
+  } else if (idx === 8) {
+    st.innerHTML = `<div style="width:90px;height:90px;border-radius:50%;background:#011627;padding:7px;touch-action:none"><div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#90e0ef 45%,#0077b6 85%)"></div></div>`;
+    const ball = st.firstChild.firstElementChild; let bx = 35, by = 35;
+    st.firstChild.onpointermove = e => {
+      if (e.buttons !== 1 && e.pointerType === "mouse") return;
+      bx = Math.max(15, Math.min(80, bx + (e.movementX || 2)));
+      by = Math.max(15, Math.min(80, by + (e.movementY || 2)));
+      ball.style.background = `radial-gradient(circle at ${bx}% ${by}%, #fff, #90e0ef 45%, #0077b6 85%)`;
+    };
+  } else if (idx === 9) {
+    st.innerHTML = `<div style="width:120px;height:86px;position:relative;cursor:pointer"><div id="g1" style="width:54px;height:54px;border-radius:50%;border:6px dashed #48cae4;background:#0077b6;position:absolute;left:10px;top:8px;transition:.25s"></div><div id="g2" style="width:44px;height:44px;border-radius:50%;border:6px dashed #ffbe0b;background:#023e8a;position:absolute;right:14px;bottom:8px;transition:.25s"></div></div>`;
+    let rot = 0;
+    st.firstChild.onclick = () => { rot += 45; el("g1").style.transform = `rotate(${rot}deg)`; el("g2").style.transform = `rotate(${-rot * 1.2}deg)`; snd(900, 0.025); };
+  } else if (idx === 10) {
+    st.innerHTML = `<div style="width:124px;height:44px;background:#011627;border-radius:22px;padding:5px;position:relative;cursor:pointer"><div style="width:54px;height:34px;border-radius:17px;background:linear-gradient(#ff9f1c,#e76f51);position:absolute;left:5px;transition:.14s"></div></div>`;
+    let right = false;
+    st.firstChild.onclick = () => { right = !right; st.firstChild.firstElementChild.style.left = right ? "65px" : "5px"; snd(320, 0.06, "square"); };
+  } else if (idx === 11) {
+    st.innerHTML = `<div style="width:124px;height:42px;background:#011627;border-radius:21px;position:relative;touch-action:none"><div style="width:42px;height:42px;border-radius:50%;background:#2ec4b6;border:3px solid #fff;position:absolute;left:0;cursor:ew-resize"></div></div>`;
+    const knob = st.firstChild.firstElementChild; let drag = false, sx = 0;
+    knob.onpointerdown = e => { drag = true; sx = e.clientX; knob.style.transition = "none"; };
+    window.onpointermove = e => { if (drag) knob.style.left = Math.max(0, Math.min(82, e.clientX - sx)) + "px"; };
+    window.onpointerup = () => { if (!drag) return; drag = false; knob.style.transition = "left .18s cubic-bezier(.2,1.7,.4,1)"; knob.style.left = "0px"; snd(950, 0.04); };
+  }
+  else if (idx === 12) {
+    st.innerHTML = `<div style="width:50px;height:102px;border-radius:12px;background:repeating-linear-gradient(0deg,#90e0ef 0 4px,#011627 4px 8px);position:relative;touch-action:none"><div style="width:40px;height:26px;background:#ffbe0b;border-radius:7px;position:absolute;left:5px;top:4px;cursor:ns-resize"></div></div>`;
+    const pull = st.firstChild.firstElementChild; let y = 4, lz = 0;
+    st.firstChild.onpointermove = e => {
+      if (e.buttons !== 1 && e.pointerType === "mouse") return;
+      y = Math.max(4, Math.min(72, y + (e.movementY || 3))); pull.style.top = y + "px";
+      const z = Math.floor(y / 6); if (z !== lz) { lz = z; snd(1400, 0.015); }
+    };
+  } else if (idx === 13) {
+    st.innerHTML = `<div style="width:124px;height:70px;border:6px solid #0077b6;border-radius:35px;position:relative;cursor:pointer"><div style="width:22px;height:22px;border-radius:50%;background:#ff6b6b;border:2px solid #fff;position:absolute;transform:translate(-50%,-50%)"></div></div>`;
+    const bead = st.firstChild.firstElementChild; let t = 0;
+    const move = () => { bead.style.left = (62 + Math.cos(t) * 52) + "px"; bead.style.top = (35 + Math.sin(t) * 26) + "px"; };
+    move(); st.firstChild.onclick = () => { t += 0.65; move(); snd(520, 0.04, "sine"); };
+  } else if (idx === 14) {
+    st.innerHTML = `<div class="joy"><div></div></div>`;
+    const j = st.firstChild; let act = false, ox = 0, oy = 0;
+    j.onpointerdown = e => { act = true; ox = e.clientX; oy = e.clientY; j.firstChild.style.transition = "none"; };
+    window.onpointermove = e => { if (!act) return; j.firstChild.style.transform = `translate(${Math.max(-20,Math.min(20,e.clientX-ox))}px,${Math.max(-20,Math.min(20,e.clientY-oy))}px)`; };
+    window.onpointerup = () => { if (!act) return; act = false; j.firstChild.style.transition = ".2s"; j.firstChild.style.transform = "translate(0,0)"; snd(820, 0.03); };
+  } else if (idx === 15) {
+    st.innerHTML = `<div style="width:100px;height:96px;border-radius:16px;border:2px solid #48cae4;background:#012a4a;position:relative;overflow:hidden;cursor:pointer"></div>`;
+    const box = st.firstChild;
+    const drop = (x = Math.random() * 80 + 6) => {
+      const d = document.createElement("div");
+      d.style.cssText = `position:absolute;left:${x}px;top:-12px;width:12px;height:12px;border-radius:50%;background:#00f5d4;transition:top 2.2s linear`;
+      box.appendChild(d); requestAnimationFrame(() => d.style.top = "102px"); setTimeout(() => d.remove(), 2250);
+    };
+    drop(30); loopTimer = setInterval(() => drop(), 750);
+    box.onclick = e => { drop(e.clientX - box.getBoundingClientRect().left - 6); snd(680, 0.1, "sine"); };
+  } else if (idx === 16) {
+    st.innerHTML = `<div class="wave"><div></div></div>`; let tilt = 1;
+    st.firstChild.onclick = () => { tilt *= -1; st.firstChild.firstChild.style.transform = `rotate(${tilt * 16}deg)`; snd(580, 0.14, "sine"); };
+  } else if (idx === 17) {
+    st.innerHTML = `<canvas width="140" height="84" style="cursor:pointer"></canvas>`;
+    const ctx = st.firstChild.getContext("2d"); let p = 0, spd = 0.05;
+    st.firstChild.onclick = () => { spd = spd > 0.08 ? 0.05 : 0.13; snd(720, 0.08, "sine"); };
+    loopTimer = setInterval(() => {
+      ctx.clearRect(0, 0, 140, 84); ctx.strokeStyle = "rgba(144,224,239,.35)"; ctx.lineWidth = 4; ctx.beginPath();
+      for (let a = 0; a <= Math.PI * 2 + 0.1; a += 0.1) {
+        const x = 70 + (50 * Math.cos(a)) / (1 + Math.sin(a) ** 2), y = 42 + (50 * Math.sin(a) * Math.cos(a)) / (1 + Math.sin(a) ** 2);
+        a === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke(); p += spd;
+      const bx = 70 + (50 * Math.cos(p)) / (1 + Math.sin(p) ** 2), by = 42 + (50 * Math.sin(p) * Math.cos(p)) / (1 + Math.sin(p) ** 2);
+      ctx.fillStyle = "#00f5d4"; ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI * 2); ctx.fill();
+    }, 24);
+  } else if (idx === 18) {
+    st.innerHTML = `<div class="pond"></div>`; const pd = st.firstChild;
+    const spawn = e => {
+      const rc = pd.getBoundingClientRect(), rg = document.createElement("div"); rg.className = "ring";
+      rg.style.left = (e.clientX - rc.left) + "px"; rg.style.top = (e.clientY - rc.top) + "px";
+      pd.appendChild(rg); setTimeout(() => rg.remove(), 800); snd(780, 0.1, "sine");
+    };
+    pd.onpointerdown = spawn; pd.onpointermove = e => { if (e.buttons === 1 || e.pointerType !== "mouse") spawn(e); };
+  } else if (idx === 19) {
+    st.innerHTML = `<div style="width:120px;height:86px;border-radius:14px;background:#011627;border:2px solid #90e0ef;display:flex;align-items:flex-end;overflow:hidden;cursor:pointer"><div style="width:100%;height:30%;background:#ffd166;border-radius:50% 50% 0 0 / 20px 20px 0 0;transition:.45s"></div></div>`;
+    const sand = st.firstChild.firstElementChild, cols = ["#ffd166", "#72efdd", "#ffafcc", "#ff9f1c"]; let ci = 0, high = false;
+    st.firstChild.onclick = () => { high = !high; if (!high) ci = (ci + 1) % cols.length; sand.style.background = cols[ci]; sand.style.height = high ? "80%" : "28%"; snd(420, 0.12, "sine"); };
+  } else if (idx === 20) {
+    st.innerHTML = `<div class="bumps">${"<i></i>".repeat(24)}</div>`; const bm = st.firstChild;
+    const hit = e => {
+      const t = document.elementFromPoint(e.clientX, e.clientY);
+      if (t && t.tagName === "I" && !t.classList.contains("hit")) { t.classList.add("hit"); snd(1400, 0.018); setTimeout(() => t.classList.remove("hit"), 220); }
+    };
+    bm.onpointerdown = hit; bm.onpointermove = e => { if (e.buttons === 1 || e.pointerType !== "mouse") hit(e); };
+  } else if (idx === 21) {
+    st.innerHTML = `<div style="width:86px;height:86px;border-radius:42% 58% 55% 45% / 48% 45% 55% 52%;background:radial-gradient(circle at 35% 30%,#ffccd5,#ff4d6d);cursor:pointer;transition:transform .3s cubic-bezier(.2,1.8,.4,1)"></div>`;
+    const sq = st.firstChild;
+    sq.onpointerdown = () => { sq.style.transform = "scale(1.32, 0.68)"; snd(440, 0.07, "sine"); };
+    window.onpointerup = () => sq.style.transform = "scale(1)";
+  } else if (idx === 22) {
+    st.innerHTML = `<button type="button" style="width:82px;height:82px;border-radius:50%;border:3px solid #90e0ef;background:#0077b6;color:#fff;font-size:28px;cursor:pointer;transition:.15s">♥</button>`;
+    const hb = st.firstChild; let beating = false;
+    hb.onclick = () => {
+      beating = !beating; hb.style.background = beating ? "#e63946" : "#0077b6"; clearInterval(loopTimer);
+      if (beating) {
+        const pulse = () => { hb.style.transform = "scale(1.18)"; snd(200, 0.08, "sine"); setTimeout(() => hb.style.transform = "scale(1)", 180); };
+        pulse(); loopTimer = setInterval(pulse, 850);
+      }
+    };
+  } else if (idx === 23) {
+    st.innerHTML = `<div class="cradle">${"<div></div>".repeat(5)}</div>`;
+    const cr = st.firstChild; let sw = false;
+    cr.onclick = () => {
+      if (sw) return; sw = true; const b = cr.children; b[0].style.transform = "rotate(26deg)";
+      setTimeout(() => { b[0].style.transform = "rotate(0)"; snd(1100, 0.03); b[4].style.transform = "rotate(-26deg)"; }, 170);
+      setTimeout(() => { b[4].style.transform = "rotate(0)"; snd(1100, 0.03); sw = false; }, 350);
+    };
+  } else {
+    st.innerHTML = `<div style="display:grid;grid-template-columns:repeat(4,24px);gap:6px">${"<i style='width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.55);border:1px solid #fff;cursor:pointer;display:block'></i>".repeat(12)}</div>`;
+    const cells = [...st.querySelectorAll("i")];
+    cells.forEach(c => c.onpointerdown = () => {
+      if (c.dataset.flat) return; c.dataset.flat = "1"; c.style.opacity = "0.2"; c.style.transform = "scale(0.85)"; snd(520, 0.05, "sine");
+      if (cells.every(x => x.dataset.flat)) setTimeout(() => { cells.forEach(x => { delete x.dataset.flat; x.style.opacity = "1"; x.style.transform = "scale(1)"; }); snd(820, 0.1, "sine"); }, 400);
+    });
+  }
+}
+
+render();
+</script>
+</body>
+</html>
+
+
+
+
